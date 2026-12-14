@@ -1,0 +1,111 @@
+{
+  "name": "network-slicing",
+  "template_compose_file": "compose-files/network-slicing/docker-compose.yaml",
+  "template_config_root": "configs/network-slicing",
+  "network": {
+    "name": "open5gs",
+    "subnet": "10.33.33.0/24"
+  },
+  "persistent_volumes": [
+    "open5gs_db_data",
+    "open5gs_db_config"
+  ],
+  "services": [
+    {
+      "name": "db",
+      "kind": "database"
+    },
+    {
+      "name": "nrf",
+      "kind": "core_function",
+      "config": "configs/network-slicing/nrf.yaml"
+    },
+    {
+      "name": "ausf",
+      "kind": "core_function",
+      "depends_on": ["nrf"],
+      "config": "configs/network-slicing/ausf.yaml"
+    },
+    {
+      "name": "udm",
+      "kind": "core_function",
+      "depends_on": ["nrf"],
+      "config": "configs/network-slicing/udm.yaml"
+    },
+    {
+      "name": "udr",
+      "kind": "core_function",
+      "depends_on": ["db", "nrf"],
+      "config": "configs/network-slicing/udr.yaml"
+    },
+    {
+      "name": "nssf",
+      "kind": "core_function",
+      "depends_on": ["nrf"],
+      "config": "configs/network-slicing/nssf.yaml"
+    },
+    {
+      "name": "bsf",
+      "kind": "core_function",
+      "depends_on": ["nrf"],
+      "config": "configs/network-slicing/bsf.yaml"
+    },
+    {
+      "name": "pcf",
+      "kind": "core_function",
+      "depends_on": ["db", "nrf"],
+      "config": "configs/network-slicing/pcf.yaml"
+    },
+    {
+      "name": "amf",
+      "kind": "core_function",
+      "depends_on": ["nrf"],
+      "config": "configs/network-slicing/amf.yaml"
+    },
+    {
+      "name": "smf1",
+      "kind": "core_function",
+      "depends_on": ["nrf", "upf1"],
+      "config": "configs/network-slicing/smf1.yaml"
+    },
+    {
+      "name": "smf2",
+      "kind": "core_function",
+      "depends_on": ["nrf", "upf2"],
+      "config": "configs/network-slicing/smf2.yaml"
+    },
+    {
+      "name": "upf1",
+      "kind": "core_function",
+      "config": "configs/network-slicing/upf1.yaml"
+    },
+    {
+      "name": "upf2",
+      "kind": "core_function",
+      "config": "configs/network-slicing/upf2.yaml"
+    },
+    {
+      "name": "gnb",
+      "kind": "ran",
+      "depends_on": ["amf", "smf1", "smf2", "pcf", "udr"],
+      "config": "configs/network-slicing/gnb.yaml"
+    },
+    {
+      "name": "ue1",
+      "kind": "ue",
+      "depends_on": ["gnb"],
+      "config": "configs/network-slicing/ue1.yaml"
+    },
+    {
+      "name": "ue2",
+      "kind": "ue",
+      "depends_on": ["gnb"],
+      "config": "configs/network-slicing/ue2.yaml"
+    },
+    {
+      "name": "webui",
+      "kind": "management",
+      "depends_on": ["db"]
+    }
+  ]
+}

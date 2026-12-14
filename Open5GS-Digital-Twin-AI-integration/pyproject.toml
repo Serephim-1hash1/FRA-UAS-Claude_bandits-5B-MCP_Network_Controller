@@ -1,0 +1,18 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "open5gs-digital-twin"
+version = "0.1.0"
+description = "Read-only MCP observability foundation for the Open5GS lab"
+requires-python = ">=3.12"
+dependencies = [
+    "mcp>=1.9,<2",
+]
+
+[project.scripts]
+open5gs-digital-twin-mcp = "open5gs_digital_twin.mcp_server:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
